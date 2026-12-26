@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BigBasket Capstone — Operations Analytics & Guardrailed Assistant</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">BB</div>
+        <div>
+          <h1>BigBasket Cluster Operations</h1>
+          <p class="subtitle">Cancellation Analytics &amp; Guardrailed Fact Assistant Demo &middot; Aug&ndash;Nov 2026</p>
+        </div>
+      </div>
+      <div class="topbar-meta">
+        <span class="pill pill-green">Live from <code>capstone/ops.db</code></span>
+        <span class="pill">9 Stores &middot; 5 Cities</span>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="overview">Overview</button>
+      <button class="tab" data-tab="stores">Stores &amp; Channels</button>
+      <button class="tab" data-tab="facts">Fact Sheet (F01&ndash;F40)</button>
+      <button class="tab" data-tab="assistant">Ask Assistant (4 Gates)</button>
+      <button class="tab" data-tab="memo">Memo &amp; Tests</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: OVERVIEW -->
+    <section id="tab-overview" class="panel active">
+      <div class="kpi-grid" id="kpi-grid"></div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-head">
+            <h2>Period 1 vs Period 2 Cancellation Rate</h2>
+            <span class="badge badge-warn" id="change-badge">+7.1 pts</span>
+          </div>
+          <div id="period-chart" class="chart-area"></div>
+          <p class="muted small">Change is the difference of rounded rates (<code>17.6% &minus; 10.5%</code>). Covers all 1,587 clean orders.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Where Period 2 Losses Sit</h2>
+            <span class="badge">Dark Store + Website</span>
+          </div>
+          <div id="segment-chart" class="chart-area"></div>
+          <p class="muted small">Dark Store website orders drove the majority of Period 2 cancelled value (<code>sql/08_extra_facts.sql</code>).</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Stakeholder Guesses Tested Against Facts</h2>
+        <div class="three-col">
+          <div class="verdict-box verdict-amber">
+            <div class="verdict-tag">Store Operations</div>
+            <h3>Vijayawada Central (051)</h3>
+            <p>Manager was blamed for the <strong>24.6%</strong> Period 2 rate. Data shows website orders jumped to <strong>39.1%</strong> (34/87), while non-website orders were <strong>10.2%</strong> (9/88). No HR or manager data exists (<code>CA6</code>).</p>
+          </div>
+          <div class="verdict-box verdict-green">
+            <div class="verdict-tag">Marketing</div>
+            <h3>App Customers</h3>
+            <p>Hypothesis claimed app cancellations jumped after new offers. Data shows <code>app</code> stayed completely flat: <strong>11.2%</strong> in Period 1 (43/385) and <strong>11.2%</strong> in Period 2 (38/338) — a <strong>0.0-point</strong> change (<code>F23</code>).</p>
+          </div>
+          <div class="verdict-box verdict-slate">
+            <div class="verdict-tag">Finance</div>
+            <h3>Guntur Brodipet (071)</h3>
+            <p>Flagged as the "worst store" at <strong>45.5%</strong>. It opened on <code>2026-10-18</code> and has only <strong>11 orders</strong> (5 cancelled) in Period 2 — below the 20-order reliability line, so it is <strong>never ranked</strong> (<code>CA10</code>).</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card recon-bar" id="recon-bar"></div>
+    </section>
+
+    <!-- TAB 2: STORES & CHANNELS -->
+    <section id="tab-stores" class="panel">
+      <div class="card">
+        <div class="card-head">
+          <h2>Store Performance by Period (20-Order Reliability Rule)</h2>
+          <div class="toggle-group">
+            <button class="chip active" data-period="Period 2">Period 2 (Oct&ndash;Nov)</button>
+            <button class="chip" data-period="Period 1">Period 1 (Aug&ndash;Sep)</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Store Name</th>
+                <th>Type</th>
+                <th>City</th>
+                <th>Opened</th>
+                <th class="num">Orders</th>
+                <th class="num">Cancelled</th>
+                <th class="num">Rate %</th>
+                <th>Reliability Group</th>
+              </tr>
+            </thead>
+            <tbody id="stores-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <h2>Cancellation Rate by Sign-Up Channel</h2>
+          <div id="channel-chart" class="chart-area"></div>
+          <p class="muted small"><code>Unregistered</code> buyers (NULL <code>customer_id</code>) are kept as a separate non-channel row and never ranked.</p>
+        </div>
+        <div class="card">
+          <h2>Vijayawada Central (051): Website vs Other</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Period</th>
+                  <th>Order Group</th>
+                  <th class="num">Orders</th>
+                  <th class="num">Cancelled</th>
+                  <th class="num">Rate %</th>
+                  <th class="num">Value Lost</th>
+                </tr>
+              </thead>
+              <tbody id="vja-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: FACT SHEET -->
+    <section id="tab-facts" class="panel">
+      <div class="card">
+        <div class="card-head">
+          <h2>Validated Fact Sheet (<code>F01</code>&ndash;<code>F40</code>)</h2>
+          <input type="search" id="fact-search" class="search" placeholder="Search facts, stores, IDs, or SQL files..." />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Statement</th>
+                <th>Scope</th>
+                <th>Source</th>
+              </tr>
+            </thead>
+            <tbody id="facts-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Cannot-Answer Table (<code>CA1</code>&ndash;<code>CA10</code>)</h2>
+        <div class="ca-grid" id="ca-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: ASSISTANT DEMO -->
+    <section id="tab-assistant" class="panel">
+      <div class="card">
+        <div class="card-head">
+          <h2>Guardrailed Fact Assistant Demo (v2 Rules)</h2>
+          <span class="badge badge-green">Gates 1&ndash;4 Active</span>
+        </div>
+        <p class="muted">Click any test prompt below or type your own question to see the deterministic 4-field response (<code>Answer</code>, <code>Evidence</code>, <code>Cannot tell</code>, <code>Human review</code>) and live gate checks.</p>
+
+        <div class="prompt-chips" id="prompt-chips"></div>
+
+        <form id="ask-form" class="ask-form">
+          <input type="text" id="ask-input" placeholder="Ask a question about orders, stores, channels, or try an out-of-scope prompt..." required />
+          <button type="submit" class="btn-primary">Run Through Gates</button>
+        </form>
+
+        <div id="assistant-output" class="assistant-output"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: MEMO & TESTS -->
+    <section id="tab-memo" class="panel">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">Test Prompts</span>
+          <span class="kpi-value" id="t-prompts">17</span>
+          <span class="kpi-sub">Q1&ndash;Q12, P1&ndash;P3, Q13&ndash;Q14</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">v1 Pass Count</span>
+          <span class="kpi-value text-amber" id="t-v1">13 / 17</span>
+          <span class="kpi-sub">Failed: Q5, P2, P3, Q14</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">v2 Rerun Pass Count</span>
+          <span class="kpi-value text-green" id="t-v2">6 / 6</span>
+          <span class="kpi-sub">4 single-change instruction fixes</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Facts Verified</span>
+          <span class="kpi-value" id="t-facts">40</span>
+          <span class="kpi-sub">0 missing sources &middot; 10 CA rules</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Executive Memo to Sridevi Gadde (<code>capstone/MEMO.md</code>)</h2>
+          <span class="badge">326 words (&le; 400 limit)</span>
+        </div>
+        <pre id="memo-content" class="memo-pre"></pre>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Separate local demo app (<code>demo_app/</code>) &middot; Graded submission remains clean and text-only inside <code>capstone/</code>.</span>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

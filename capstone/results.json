@@ -1,0 +1,51 @@
+{
+  "rows": {
+    "raw": 1621,
+    "duplicates_removed": 19,
+    "quarantined": 15,
+    "clean": 1587
+  },
+  "control": {
+    "orders": 1587,
+    "delivered": 1362,
+    "cancelled": 225,
+    "rate_pct": 14.2,
+    "delivered_revenue_inr": 1904530,
+    "mean_order_value": 1416.93,
+    "median_order_value": 1390
+  },
+  "period1": {
+    "orders": 768,
+    "cancelled": 81,
+    "rate_pct": 10.5,
+    "value_lost_inr": 117510,
+    "delivered_revenue_inr": 945010
+  },
+  "period2": {
+    "orders": 819,
+    "cancelled": 144,
+    "rate_pct": 17.6,
+    "value_lost_inr": 226620,
+    "delivered_revenue_inr": 959520
+  },
+  "never_ordered": {
+    "not_in": 0,
+    "corrected": 66
+  },
+  "high_spenders": {
+    "average_inr": 5122.1,
+    "customers_above": 165
+  },
+  "stores_above_company_rate": [
+    "Vijayawada Central",
+    "Visakhapatnam MVP Colony",
+    "Hyderabad Madhapur"
+  ],
+  "facts": 40,
+  "tests": {
+    "prompts": 17,
+    "v1_pass": 13,
+    "v2_pass_on_rerun": 6,
+    "rerun": 6
+  }
+}

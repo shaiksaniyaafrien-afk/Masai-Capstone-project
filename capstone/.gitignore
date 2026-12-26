@@ -1,0 +1,12 @@
+# Generated data files — never commit these (recreated by running generate_data.py)
+orders_raw.csv
+ops.db
+test_questions.csv
+transcript_v0.md
+
+# Python / OS / editor artifacts
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+*.tmp
